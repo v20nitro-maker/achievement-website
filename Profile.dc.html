@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (function requireLogin() {
+    try {
+      if (!window.localStorage.getItem('aiAchievementVerifierSession')) {
+        window.location.replace('./Login.dc.html');
+      }
+    } catch (err) {
+      window.location.replace('./Login.dc.html');
+    }
+  })();
+</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #f4f2ee; }
+    ::selection { background: rgba(30,58,95,0.15); }
+    .profile-label {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #697586;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .profile-value {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #182534;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 640px) {
+      .profile-shell { padding: 32px 16px !important; }
+      .profile-card { padding: 26px 22px !important; }
+    }
+  </style>
+</helmet>
+
+<div class="profile-shell" style="min-height:100vh; width:100%; background:linear-gradient(180deg, #f7f5f1 0%, #f0ede6 100%); font-family:'Inter',system-ui,sans-serif; padding:48px 24px; box-sizing:border-box;">
+  <div style="width:100%; max-width:760px; margin:0 auto;">
+    <a href="./Dashboard.dc.html" style="display:inline-flex; align-items:center; gap:6px; color:#5a6270; font-size:13px; font-weight:800; text-decoration:none; margin-bottom:24px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#5a6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Dashboard
+    </a>
+
+    <div class="profile-card" style="background:#ffffff; border:1px solid #e5e1d8; border-radius:16px; padding:34px; box-shadow:0 1px 2px rgba(20,30,45,0.04), 0 12px 32px rgba(20,30,45,0.06);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:30px;">
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div style="width:64px; height:64px; border-radius:16px; background:#e8edf3; color:#1e3a5f; display:flex; align-items:center; justify-content:center; font-size:25px; font-weight:800;">{{ userInitial }}</div>
+          <div>
+            <div style="font-family:'Source Serif 4', serif; font-size:30px; font-weight:700; color:#182534; line-height:1.1;">{{ name }}</div>
+            <div style="font-size:14px; color:#5a6270; margin-top:5px;">{{ role }} account</div>
+          </div>
+        </div>
+
+        <button style="background:#ffffff; border:1px solid #d8d3c9; color:#b63324; font-size:13px; font-weight:800; padding:10px 16px; border-radius:8px; cursor:pointer;" onClick="{{ onLogout }}">
+          Sign Out
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <div style="background:#fbfaf7; border:1px solid #ece7dd; border-radius:12px; padding:18px;">
+          <div class="profile-label">Full Name</div>
+          <div class="profile-value">{{ name }}</div>
+        </div>
+        <div style="background:#fbfaf7; border:1px solid #ece7dd; border-radius:12px; padding:18px;">
+          <div class="profile-label">Email</div>
+          <div class="profile-value">{{ email }}</div>
+        </div>
+        <div style="background:#fbfaf7; border:1px solid #ece7dd; border-radius:12px; padding:18px;">
+          <div class="profile-label">Role</div>
+          <div class="profile-value">{{ role }}</div>
+        </div>
+        <div style="background:#fbfaf7; border:1px solid #ece7dd; border-radius:12px; padding:18px;">
+          <div class="profile-label">Signed In</div>
+          <div class="profile-value">{{ signedInAt }}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:22px; background:#eef2f6; border:1px solid #d7e0e9; border-radius:12px; padding:18px;">
+        <div class="profile-label">Access Summary</div>
+        <div style="color:#3d4a56; font-size:14px; line-height:1.55;">{{ accessSummary }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    session: null,
+  };
+
+  componentDidMount() {
+    import('./lib/sessionStore.js').then((sessionStore) => {
+      this.sessionStore = sessionStore;
+      const session = sessionStore.getSession();
+      if (!session) {
+        window.location.href = './Login.dc.html';
+        return;
+      }
+      this.setState({ session });
+    });
+  }
+
+  onLogout = () => {
+    if (this.sessionStore) {
+      this.sessionStore.logout();
+    }
+    window.location.href = './Login.dc.html';
+  };
+
+  formatDate(value) {
+    if (!value) return 'Not available';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString();
+  }
+
+  getAccessSummary(role) {
+    if (role === 'Admin') return 'Can review pending achievement submissions and approve or reject verification records.';
+    if (role === 'Faculty') return 'Can submit faculty achievements, upload documents, and view verified achievement records.';
+    return 'Can submit student achievements, upload documents, and view verified achievement records.';
+  }
+
+  renderVals() {
+    const session = this.state.session || {};
+    const name = session.name || 'Guest';
+    const role = session.role || 'Student';
+    return {
+      name,
+      email: session.email || 'Not provided',
+      role,
+      userInitial: name.charAt(0).toUpperCase(),
+      signedInAt: this.formatDate(session.signedInAt),
+      accessSummary: this.getAccessSummary(role),
+      onLogout: this.onLogout,
+    };
+  }
+}
+</script>
+</body>
+</html>

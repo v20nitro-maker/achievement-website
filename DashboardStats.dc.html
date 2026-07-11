@@ -1,0 +1,55 @@
+<x-dc>
+<div style="display:flex; gap:16px; margin-bottom:28px; flex-wrap:wrap;">
+  <div style="flex:1; min-width:200px; background:#ffffff; border:1px solid #e5e1d8; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(20,30,45,0.05);">
+    <div style="color:#697586; font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:8px; font-family:'Inter',system-ui,sans-serif;">Total Achievements</div>
+    <div style="color:#182534; font-size:28px; font-weight:800; font-family:'Source Serif 4', serif;">{{ totalCount }}</div>
+  </div>
+  <div style="flex:1; min-width:200px; background:#fefdf8; border:1px solid #f6e6b4; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(20,30,45,0.05);">
+    <div style="color:#9c731c; font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:8px; font-family:'Inter',system-ui,sans-serif;">Pending Verifications</div>
+    <div style="color:#7a5a15; font-size:28px; font-weight:800; font-family:'Source Serif 4', serif;">{{ pendingCount }}</div>
+  </div>
+  <div style="flex:1; min-width:200px; background:#f4fbf6; border:1px solid #cbe9d6; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(20,30,45,0.05);">
+    <div style="color:#2f6e4a; font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:8px; font-family:'Inter',system-ui,sans-serif;">Approved Achievements</div>
+    <div style="color:#1e4c32; font-size:28px; font-weight:800; font-family:'Source Serif 4', serif;">{{ approvedCount }}</div>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    totalCount: 0,
+    pendingCount: 0,
+    approvedCount: 0,
+  };
+
+  componentDidMount() {
+    import('./lib/achievementStore.js').then((store) => {
+      this.store = store;
+      this.unsub = store.subscribe(() => this.updateStats());
+      this.updateStats();
+    });
+  }
+
+  componentWillUnmount() {
+    if (this.unsub) this.unsub();
+  }
+
+  updateStats() {
+    if (!this.store) return;
+    const records = this.store.getAll();
+    const pending = records.filter(r => r.status === 'Pending').length;
+    const approved = records.filter(r => r.status === 'Approved').length;
+    
+    this.setState({
+      totalCount: records.length,
+      pendingCount: pending,
+      approvedCount: approved
+    });
+  }
+
+  renderVals() {
+    return { ...this.state };
+  }
+}
+</script>

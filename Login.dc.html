@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #f4f2ee; }
+    ::selection { background: rgba(30,58,95,0.15); }
+    .login-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #d8d3c9;
+      background: #fdfcfa;
+      border-radius: 8px;
+      padding: 12px 13px;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      color: #1c2b3a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .login-input:focus { border-color: #1e3a5f; box-shadow: 0 0 0 3px rgba(30,58,95,0.1); }
+    .login-label {
+      display: block;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #4a5568;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) {
+      .login-shell { padding: 32px 16px !important; }
+      .login-card { padding: 28px 22px !important; }
+    }
+  </style>
+</helmet>
+
+<div class="login-shell" style="min-height:100vh; width:100%; background:linear-gradient(180deg, #f7f5f1 0%, #f0ede6 100%); font-family:'Inter',system-ui,sans-serif; display:flex; align-items:center; justify-content:center; padding:48px 24px; box-sizing:border-box;">
+  <div style="width:100%; max-width:440px;">
+    <div style="text-align:center; margin-bottom:28px;">
+      <div style="display:inline-flex; align-items:center; gap:7px; padding:6px 15px; border-radius:4px; background:#1e3a5f; margin-bottom:18px; white-space:nowrap;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#e8edf3" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5" stroke="#e8edf3" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span style="color:#e8edf3; font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase;">Office of Academic Records</span>
+      </div>
+      <div style="font-family:'Source Serif 4', serif; font-size:34px; font-weight:700; color:#182534; margin-bottom:8px;">Achievement System</div>
+      <div style="font-size:14px; color:#5a6270; line-height:1.5;">Sign in to submit, view, or verify achievements.</div>
+    </div>
+
+    <div class="login-card" style="background:#ffffff; border:1px solid #e5e1d8; border-radius:16px; padding:34px; box-shadow:0 1px 2px rgba(20,30,45,0.04), 0 12px 32px rgba(20,30,45,0.06);">
+      <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff6f4; border:1px solid #f1c9c2; color:#b63324; border-radius:8px; padding:12px 14px; font-size:13px; font-weight:700; margin-bottom:18px;">
+          {{ error }}
+        </div>
+      </sc-if>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <label class="login-label">Name</label>
+          <input class="login-input" type="text" value="{{ name }}" onChange="{{ onNameChange }}" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div>
+          <label class="login-label">Email</label>
+          <input class="login-input" type="email" value="{{ email }}" onChange="{{ onEmailChange }}" placeholder="name@college.edu" />
+        </div>
+        <div>
+          <label class="login-label">Password</label>
+          <input class="login-input" type="password" value="{{ password }}" onChange="{{ onPasswordChange }}" placeholder="Enter any demo password" />
+        </div>
+        <div>
+          <label class="login-label">Role</label>
+          <select class="login-input" value="{{ role }}" onChange="{{ onRoleChange }}" style="cursor:pointer;">
+            <option value="Student">Student</option>
+            <option value="Faculty">Faculty</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+
+        <button style="margin-top:6px; background:#1e3a5f; color:#fff; border:none; padding:13px 24px; border-radius:8px; font-family:'Inter', system-ui, sans-serif; font-size:14.5px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(30,58,95,0.2);" onClick="{{ onLogin }}">
+          Sign In
+        </button>
+      </div>
+
+      <div style="margin-top:18px; padding-top:18px; border-top:1px solid #ece7dd; color:#697586; font-size:12.5px; line-height:1.5;">
+        Demo login: use any email and password. Choose Admin to open the verification queue.
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    name: '',
+    email: '',
+    password: '',
+    role: 'Student',
+    error: '',
+  };
+
+  componentDidMount() {
+    import('./lib/sessionStore.js').then((sessionStore) => {
+      this.sessionStore = sessionStore;
+      if (sessionStore.isAuthenticated()) {
+        window.location.href = './Dashboard.dc.html';
+      }
+    });
+  }
+
+  onNameChange = (e) => this.setState({ name: e.target.value, error: '' });
+  onEmailChange = (e) => this.setState({ email: e.target.value, error: '' });
+  onPasswordChange = (e) => this.setState({ password: e.target.value, error: '' });
+  onRoleChange = (e) => this.setState({ role: e.target.value, error: '' });
+
+  onLogin = () => {
+    const { name, email, password, role } = this.state;
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      this.setState({ error: 'Name, email, and password are required.' });
+      return;
+    }
+
+    if (!this.sessionStore) return;
+    this.sessionStore.login({
+      name: name.trim(),
+      email: email.trim(),
+      role,
+    });
+    window.location.href = './Dashboard.dc.html';
+  };
+
+  renderVals() {
+    return {
+      ...this.state,
+      hasError: !!this.state.error,
+      onNameChange: this.onNameChange,
+      onEmailChange: this.onEmailChange,
+      onPasswordChange: this.onPasswordChange,
+      onRoleChange: this.onRoleChange,
+      onLogin: this.onLogin,
+    };
+  }
+}
+</script>
+</body>
+</html>
